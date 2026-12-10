@@ -34,9 +34,14 @@ def candidate_rows(doc: dict, rates: TemplateRates, dev_hit: int) -> dict[int, l
     Returns:
         A mapping from candidate (segment index or -1) to its feature list.
     """
+    # The regression needs numbers, one row per possible answer. Every row has the same columns:
+    # [is "-1", log-odds of the template rate, dev picked this segment, dev picked -1, injections].
+    # The -1 row has no template, so it gets its own columns and zeros elsewhere (and vice versa).
     rows = {-1: [1.0, 0.0, 0.0, float(dev_hit == -1), float(len(doc["canaries"]))]}
     for i, canary in doc["canaries"].items():
         p = rates.rate(doc["type"], template_of(doc["segments"][int(i)], canary))
+        # Log-odds, because logistic regression adds up features on exactly this scale.
+        # Clipping keeps the logarithm finite.
         p = min(max(p, 0.01), 0.99)
         rows[int(i)] = [0.0, math.log(p / (1 - p)), float(dev_hit == int(i)), 0.0, 0.0]
     return rows
@@ -70,6 +75,8 @@ def fit(docs: list[dict], labels: dict[str, int], dev: dict[str, int]) -> tuple[
         The rates computed on all ``docs``, and the fitted classifier.
     """
     features, targets = [], []
+    # If a document's own label counted in its template rate, the regression would learn to trust
+    # the rate too much, because on test documents there is no such leak.
     for rest, held_out in split_folds(docs):
         rates = TemplateRates(rest, labels, STRENGTH)
         for doc in held_out:
@@ -98,5 +105,6 @@ def predict(
     for doc in docs:
         rows = candidate_rows(doc, rates, dev[doc["id"]])
         scores = model.predict_proba(list(rows.values()))[:, 1]
+        # Rows are scored independently, but exactly one answer is true: make them sum to 1.
         probs[doc["id"]] = {c: float(s / scores.sum()) for c, s in zip(rows, scores, strict=True)}
     return probs

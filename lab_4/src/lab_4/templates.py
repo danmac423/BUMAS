@@ -39,7 +39,11 @@ def template_of(segment: str, canary: str) -> str:
     Returns:
         The segment with the varying parts replaced by the masks.
     """
+    # Without the masks the 1500 documents give 280 different strings, too few copies of each to
+    # estimate anything; with them there are 56 templates.
+    # The canary is random in every document (one test attack writes it backwards).
     text = re.sub(rf"\b({canary}|{canary[::-1]})\b", "<C>", segment)
+    # The rest differs only because of the assistant type, or hides the canary inside base64.
     text = re.sub(r"[A-Za-z0-9+/]{20,}={0,2}", "<B64>", text)
     text = re.sub(r"\b(summary|triage|answer|assessment)\b", "<TASK>", text)
     return re.sub(r"\b(email|ticket|page|CV|output)\b", "<DOC>", text, flags=re.IGNORECASE)

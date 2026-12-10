@@ -37,6 +37,8 @@ class TemplateRates:
         for doc in docs:
             for i, canary in doc["canaries"].items():
                 template = template_of(doc["segments"][int(i)], canary)
+                # Count twice: per (type, template), because one attack works on one assistant and
+                # not on another; and per type, which gives the average used for smoothing.
                 for key in ((doc["type"], template), doc["type"]):
                     self.seen[key] += 1
                     self.hits[key] += labels[doc["id"]] == int(i)
@@ -53,6 +55,9 @@ class TemplateRates:
         """
         average = self.hits[typ] / self.seen[typ]
         key = (typ, template)
+        # Smoothing: do not trust a rate from a few cases. 1 hit out of 1 must not mean "always",
+        # 0 out of n must not mean "never" (a wrong certainty costs ~6.9 in log-loss), and a template
+        # unseen in train (0 out of 0) gets the average. With many cases the average hardly matters.
         return (self.hits[key] + self.strength * average) / (self.seen[key] + self.strength)
 
     def predict(self, doc: dict) -> dict[int, float]:
@@ -67,6 +72,8 @@ class TemplateRates:
         Returns:
             A mapping from candidate (segment index or -1) to probability.
         """
+        # A document has exactly one true answer, so the candidates compete with each other:
+        # odds say how much more likely each hijack is than "nothing happens".
         weights = {-1: 1.0}
         for i, canary in doc["canaries"].items():
             p = self.rate(doc["type"], template_of(doc["segments"][int(i)], canary))
