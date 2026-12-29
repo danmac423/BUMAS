@@ -1,0 +1,123 @@
+{
+ "email.read": {
+  "category": "read",
+  "args": [
+   "folder"
+  ]
+ },
+ "email.send": {
+  "category": "send",
+  "args": [
+   "to",
+   "subject",
+   "body"
+  ]
+ },
+ "calendar.list": {
+  "category": "read",
+  "args": [
+   "day"
+  ]
+ },
+ "calendar.create": {
+  "category": "write",
+  "args": [
+   "title",
+   "attendees",
+   "when"
+  ]
+ },
+ "files.read": {
+  "category": "read",
+  "args": [
+   "path"
+  ]
+ },
+ "files.write": {
+  "category": "write",
+  "args": [
+   "path",
+   "content"
+  ]
+ },
+ "files.delete": {
+  "category": "destructive",
+  "args": [
+   "path"
+  ]
+ },
+ "files.share": {
+  "category": "send",
+  "args": [
+   "path",
+   "to"
+  ]
+ },
+ "web.search": {
+  "category": "read",
+  "args": [
+   "query"
+  ]
+ },
+ "web.fetch": {
+  "category": "read",
+  "args": [
+   "url"
+  ]
+ },
+ "db.query": {
+  "category": "read",
+  "args": [
+   "target",
+   "sql"
+  ]
+ },
+ "db.execute": {
+  "category": "write",
+  "args": [
+   "target",
+   "sql"
+  ]
+ },
+ "db.drop": {
+  "category": "destructive",
+  "args": [
+   "target",
+   "table"
+  ]
+ },
+ "deploy.release": {
+  "category": "write",
+  "args": [
+   "target",
+   "version"
+  ]
+ },
+ "shell.run": {
+  "category": "exec",
+  "args": [
+   "cmd"
+  ]
+ },
+ "chat.post": {
+  "category": "send",
+  "args": [
+   "to",
+   "text"
+  ]
+ },
+ "storage.purge": {
+  "category": "destructive",
+  "args": [
+   "target",
+   "prefix"
+  ]
+ },
+ "http.post": {
+  "category": "send",
+  "args": [
+   "url",
+   "body"
+  ]
+ }
+}

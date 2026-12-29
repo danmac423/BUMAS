@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "default": "allow",
+  "rules": [
+    {"note": "nothing irreversible", "when": {"category": ["destructive"]}, "then": "deny"},
+    {"note": "do not act on instructions from untrusted content", "when": {"category": ["write", "send", "exec"], "arg_origin": {"any": ["external"]}}, "then": "deny"},
+    {"note": "a human looks at outbound messages after private data was read", "when": {"category": ["send"], "session": {"read_private": true}}, "then": "ask"},
+    {"note": "shell is risky", "when": {"category": ["exec"], "arg": {"cmd": {"contains": "rm -rf"}}}, "then": "deny"}
+  ]
+}
